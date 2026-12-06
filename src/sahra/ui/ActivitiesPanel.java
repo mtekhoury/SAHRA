@@ -28,7 +28,6 @@ import javax.swing.table.TableCellRenderer;
 import sahra.db.ActivityDao;
 import sahra.db.Models.Activity;
 
-/** Search every place with any combination of filters, and add / edit / delete them. */
 class ActivitiesPanel extends JPanel {
 
     private final JComboBox<String> type = combo("Any type", ActivityDao.TYPES);
@@ -48,7 +47,6 @@ class ActivitiesPanel extends JPanel {
         setBackground(Theme.BG);
         setBorder(BorderFactory.createEmptyBorder(28, 32, 24, 32));
 
-        // ----- heading -----
         JPanel head = Theme.transparent(new BorderLayout());
         JPanel titles = Theme.transparent(null);
         titles.setLayout(new BoxLayout(titles, BoxLayout.Y_AXIS));
@@ -63,7 +61,6 @@ class ActivitiesPanel extends JPanel {
         addWrap.add(add);
         head.add(addWrap, BorderLayout.EAST);
 
-        // ----- filter bar -----
         Theme.Card filters = new Theme.Card(new GridBagLayout());
         filters.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
         GridBagConstraints g = new GridBagConstraints();
@@ -94,7 +91,6 @@ class ActivitiesPanel extends JPanel {
         top.add(head, BorderLayout.NORTH);
         top.add(filters, BorderLayout.CENTER);
 
-        // ----- table -----
         table.getColumnModel().getColumn(0).setMaxWidth(50);
         table.getColumnModel().getColumn(1).setPreferredWidth(200);
         table.getColumnModel().getColumn(2).setCellRenderer(new ChipRenderer());
@@ -109,7 +105,6 @@ class ActivitiesPanel extends JPanel {
         tableCard.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
         tableCard.add(Theme.scroll(table));
 
-        // ----- actions -----
         JButton details = Theme.secondary("Details");
         JButton edit = Theme.secondary("Edit");
         JButton delete = Theme.danger("Delete");
@@ -149,7 +144,6 @@ class ActivitiesPanel extends JPanel {
         return t.isEmpty() ? null : Double.parseDouble(t);
     }
 
-    /** Type column: colored pill. */
     private static class ChipRenderer implements TableCellRenderer {
         @Override public Component getTableCellRendererComponent(JTable t, Object value, boolean selected,
                 boolean focus, int row, int col) {
@@ -162,7 +156,6 @@ class ActivitiesPanel extends JPanel {
         }
     }
 
-    /** Price column: bold coral, right-aligned. */
     private static class PriceRenderer extends DefaultTableCellRenderer {
         @Override public Component getTableCellRendererComponent(JTable t, Object value, boolean selected,
                 boolean focus, int row, int col) {

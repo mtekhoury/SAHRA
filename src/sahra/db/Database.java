@@ -10,11 +10,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-/**
- * Opens connections to the MySQL database.
- * The URL, user name and password are read from config.properties
- * (in the project folder), so the password is never written in the code.
- */
 public final class Database {
 
     private static Properties settings;
@@ -40,7 +35,6 @@ public final class Database {
         return settings;
     }
 
-    /** Returns a new connection. Always use it inside try-with-resources so it gets closed. */
     public static Connection connect() throws SQLException {
         Properties p = settings();
         return DriverManager.getConnection(

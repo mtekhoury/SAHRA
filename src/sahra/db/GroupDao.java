@@ -11,12 +11,10 @@ import java.util.List;
 import sahra.db.Models.Group;
 import sahra.db.Models.Member;
 
-/** Everything the app does with friend_group and group_member. */
 public final class GroupDao {
 
     private GroupDao() { }
 
-    /** Groups the user belongs to. */
     public static List<Group> listForUser(int userId) throws SQLException {
         String sql = """
                 SELECT g.groupID, g.groupName, g.createdBy,
@@ -35,7 +33,6 @@ public final class GroupDao {
         return list;
     }
 
-    /** Creates a group and adds its creator as the first member (one transaction). */
     public static void create(String name, int creatorId) throws SQLException {
         try (Connection c = Database.connect()) {
             c.setAutoCommit(false);
@@ -79,7 +76,6 @@ public final class GroupDao {
         return list;
     }
 
-    /** Adds the user with this email to the group. Returns their name, or null if no such user. */
     public static String addMemberByEmail(int groupId, String email) throws SQLException {
         try (Connection c = Database.connect();
              PreparedStatement find = c.prepareStatement("SELECT userID, fullName FROM user WHERE email = ?")) {

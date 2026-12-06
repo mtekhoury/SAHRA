@@ -15,7 +15,6 @@ import java.util.Map;
 
 import sahra.db.Models.Activity;
 
-/** Everything the app does with activity and its 8 sub-type tables. */
 public final class ActivityDao {
 
     private ActivityDao() { }
@@ -25,16 +24,12 @@ public final class ActivityDao {
     public static final String[] AREAS = {"Beirut", "Jounieh", "Byblos", "Batroun"};
     public static final String[] ATMOSPHERES = {"Chill", "Lively", "Fancy"};
 
-    /** Kind of value stored in a sub-type column (decides which input box the form shows). */
     public enum Kind { TEXT, INT, BOOL, DATE, TIME }
 
-    /** One sub-type column: its name in the table, the label shown on screen, and its kind. */
     public record Field(String column, String label, Kind kind) { }
 
-    /** One sub-type: its table name and its own columns. */
     public record SubType(String table, Field... fields) { }
 
-    /** The 8 sub-types from the LDM, keyed by the type name used in the app. */
     public static final Map<String, SubType> SUBTYPES = new LinkedHashMap<>();
     static {
         SUBTYPES.put("Restaurant", new SubType("restaurant",
@@ -74,10 +69,6 @@ public final class ActivityDao {
                 new Field("difficultyLevel", "Difficulty (Easy/Medium/Hard/Expert)", Kind.TEXT)));
     }
 
-    /**
-     * Searches activities. Any filter that is null (or "All") is ignored.
-     * Builds the WHERE clause from the filters that were chosen.
-     */
     public static List<Activity> search(String type, String area, String atmosphere,
                                         Double minPrice, Double maxPrice, String nameContains) throws SQLException {
         StringBuilder sql = new StringBuilder("SELECT * FROM activity_with_type WHERE 1 = 1");
@@ -119,7 +110,6 @@ public final class ActivityDao {
                 rs.getDouble("averagePrice"), rs.getString("phoneNb"));
     }
 
-    /** Values of the sub-type columns for one activity (column name -> value). */
     public static Map<String, Object> subtypeValues(int activityId, String type) throws SQLException {
         SubType st = SUBTYPES.get(type);
         Map<String, Object> values = new LinkedHashMap<>();
@@ -138,7 +128,6 @@ public final class ActivityDao {
         return values;
     }
 
-    /** Turns what the user typed into the right Java value, or explains what is wrong. */
     public static Object parse(Field f, Object raw) {
         if (f.kind() == Kind.BOOL) return Boolean.TRUE.equals(raw);
         String text = raw == null ? "" : raw.toString().trim();
@@ -155,7 +144,6 @@ public final class ActivityDao {
         }
     }
 
-    /** Inserts the activity row and its sub-type row in one transaction. Returns the new id. */
     public static int insert(Activity a, Map<String, Object> sub) throws SQLException {
         SubType st = SUBTYPES.get(a.type());
         try (Connection c = Database.connect()) {
@@ -194,7 +182,6 @@ public final class ActivityDao {
         }
     }
 
-    /** Updates the activity row and its sub-type row in one transaction. */
     public static void update(Activity a, Map<String, Object> sub) throws SQLException {
         SubType st = SUBTYPES.get(a.type());
         try (Connection c = Database.connect()) {
@@ -227,7 +214,6 @@ public final class ActivityDao {
         }
     }
 
-    /** Deletes an activity (its sub-type row goes with it through ON DELETE CASCADE). */
     public static void delete(int activityId) throws SQLException {
         try (Connection c = Database.connect();
              PreparedStatement ps = c.prepareStatement("DELETE FROM activity WHERE activityID = ?")) {

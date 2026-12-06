@@ -52,13 +52,13 @@ Since this is a databases course, most of the work went into the schema:
 - Creating a SAHRA (save it, search, save the results) and voting both run inside transactions.
 - Passwords are stored as SHA-256 hashes, not plain text.
 
-`sql/queries.sql` has all the test queries we ran for the report: selections, projections, AND/OR conditions, multi-table joins, GROUP BY / COUNT / HAVING, subqueries, insert/update/delete, and a few that are *supposed* to fail so you can see the constraints doing their job.
+`sql/queries.sql` has all the test queries we ran for the report: selections, projections, AND/OR conditions, multi-table joins, GROUP BY / COUNT / HAVING, subqueries and insert/update/delete.
 
 ```
 SAHRA/
 ├── sql/
 │   ├── schema.sql        tables, keys, constraints, a view
-│   ├── sample_data.sql   test users, groups, 34 places, 3 SAHRAs
+│   ├── sample_data.sql   test users, groups, 36 places, 3 SAHRAs
 │   └── queries.sql       test queries
 ├── src/sahra/
 │   ├── Main.java
