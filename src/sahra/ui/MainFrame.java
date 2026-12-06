@@ -20,7 +20,7 @@ import javax.swing.JToggleButton;
 
 import sahra.db.Models.User;
 
-/** The application window. Shows the login screen first, then the main tabs. */
+
 public class MainFrame extends JFrame {
 
     private final CardLayout cards = new CardLayout();
@@ -28,7 +28,7 @@ public class MainFrame extends JFrame {
     private User currentUser;
     private JPanel home;
 
-    /** Sets up colors, fonts and the FlatLaf look. Call before creating the window. */
+    
     public static void installTheme() {
         Theme.install();
     }
@@ -45,7 +45,6 @@ public class MainFrame extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    /** Top-bar navigation item: text that lights up with a coral underline when selected. */
     private static class NavTab extends JToggleButton {
         NavTab(String text) {
             super(text);
@@ -75,15 +74,15 @@ public class MainFrame extends JFrame {
         return currentUser;
     }
 
-    /** Called by the login screen once the user is signed in. */
+    
     void showHome(User user) {
         currentUser = user;
-        if (home != null) root.remove(home);   // drop the previous user's screens
+        if (home != null) root.remove(home);   
 
         home = new JPanel(new BorderLayout());
         home.setBackground(Theme.BG);
 
-        // ----- top bar: logo on the left, user on the right -----
+        
         JPanel top = new JPanel(new BorderLayout());
         top.setBackground(Theme.BG);
         top.setBorder(BorderFactory.createCompoundBorder(
@@ -109,7 +108,7 @@ public class MainFrame extends JFrame {
         who.add(logout);
         top.add(who, BorderLayout.EAST);
 
-        // ----- navigation (in the top bar) + pages -----
+        
         CardLayout pageCards = new CardLayout();
         JPanel pages = new JPanel(pageCards);
         pages.setBackground(Theme.BG);

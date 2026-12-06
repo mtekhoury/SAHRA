@@ -32,7 +32,7 @@ import sahra.db.Models.Event;
 import sahra.db.Models.Group;
 import sahra.db.Models.Member;
 
-/** Sidebar with my groups and their members; main area with the group's SAHRAs as cards. */
+
 class GroupsPanel extends JPanel {
 
     static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.ENGLISH);
@@ -56,9 +56,7 @@ class GroupsPanel extends JPanel {
         loadGroups();
     }
 
-    // =================================================================
-    //  Sidebar
-    // =================================================================
+    
     private JComponent sidebar() {
         JPanel side = new JPanel(new BorderLayout());
         side.setBackground(Theme.SURFACE);
@@ -67,7 +65,7 @@ class GroupsPanel extends JPanel {
                 BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.BORDER),
                 BorderFactory.createEmptyBorder(20, 16, 16, 16)));
 
-        // groups header
+       
         JPanel head = Theme.transparent(new BorderLayout());
         head.add(Theme.caps("Your groups"), BorderLayout.WEST);
         JButton add = Theme.link("+ New group");
@@ -85,7 +83,7 @@ class GroupsPanel extends JPanel {
         groups.add(head, BorderLayout.NORTH);
         groups.add(Theme.scroll(groupList), BorderLayout.CENTER);
 
-        // members
+       
         memberBox.setLayout(new BoxLayout(memberBox, BoxLayout.Y_AXIS));
         JPanel membersHead = Theme.transparent(new BorderLayout());
         membersHead.add(Theme.caps("Members"), BorderLayout.WEST);
@@ -113,7 +111,7 @@ class GroupsPanel extends JPanel {
         return side;
     }
 
-    /** One group row in the sidebar: avatar, name, member count. */
+    
     private static class GroupRenderer implements ListCellRenderer<Group> {
         @Override public Component getListCellRendererComponent(JList<? extends Group> list, Group g,
                 int index, boolean selected, boolean focus) {
@@ -134,9 +132,7 @@ class GroupsPanel extends JPanel {
         }
     }
 
-    // =================================================================
-    //  Main area
-    // =================================================================
+    
     private JComponent main() {
         JPanel main = new JPanel(new BorderLayout());
         main.setBackground(Theme.BG);
@@ -165,7 +161,7 @@ class GroupsPanel extends JPanel {
         return main;
     }
 
-    /** A SAHRA shown as a card: title, date, filter chips, status, actions. */
+   
     private JComponent eventCard(Event ev) {
         boolean voting = "VOTING".equals(ev.status());
         boolean mine = ev.createdBy() == frame.currentUser().id();
@@ -174,7 +170,7 @@ class GroupsPanel extends JPanel {
         card.setBorder(BorderFactory.createEmptyBorder(18, 22, 18, 22));
         card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        // left: date block
+        
         JPanel dateBlock = new Theme.Card(new GridLayout(2, 1)).fill(Theme.SURFACE_2).stroke(null, 0);
         ((Theme.Card) dateBlock).arc = 14;
         dateBlock.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
@@ -188,7 +184,7 @@ class GroupsPanel extends JPanel {
         dateBlock.add(day);
         card.add(dateBlock, BorderLayout.WEST);
 
-        // middle: title + chips
+      
         JPanel middle = Theme.transparent(null);
         middle.setLayout(new BoxLayout(middle, BoxLayout.Y_AXIS));
         JLabel title = Theme.h3(ev.title());
@@ -207,7 +203,7 @@ class GroupsPanel extends JPanel {
         middle.add(chips);
         card.add(middle, BorderLayout.CENTER);
 
-        // right: status + actions
+        
         JPanel right = Theme.transparent(new FlowLayout(FlowLayout.RIGHT, 8, 14));
         right.add(voting ? new Theme.Chip("Voting open", Theme.WARNING)
                          : new Theme.Chip("Going to " + ev.finalName(), Theme.SUCCESS));
@@ -221,7 +217,7 @@ class GroupsPanel extends JPanel {
         }
         card.add(right, BorderLayout.EAST);
 
-        // whole card is clickable, with a hover glow
+        
         card.addMouseListener(new MouseAdapter() {
             @Override public void mouseClicked(MouseEvent e) { openEvent(ev.id()); }
             @Override public void mouseEntered(MouseEvent e) { card.stroke(Theme.alpha(Theme.ACCENT, 140), 1.4f); card.repaint(); }
@@ -252,9 +248,7 @@ class GroupsPanel extends JPanel {
         return card;
     }
 
-    // =================================================================
-    //  Data
-    // =================================================================
+    
     private Group selectedGroup() {
         return groupList.getSelectedValue();
     }
@@ -331,9 +325,7 @@ class GroupsPanel extends JPanel {
         return row;
     }
 
-    // =================================================================
-    //  Actions
-    // =================================================================
+    
     private void newGroup() {
         String name = Ui.input(this, "New group", "Give your group a name your friends will recognize.", "e.g. LAU Squad");
         if (name == null || name.isBlank()) return;

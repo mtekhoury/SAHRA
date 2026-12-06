@@ -13,12 +13,12 @@ import sahra.db.Models.Event;
 import sahra.db.Models.ResultRow;
 import sahra.db.Models.Voter;
 
-/** Everything the app does with event, event_result and vote: search, fallback, voting, winner. */
+
 public final class EventDao {
 
     private EventDao() { }
 
-    /** Exact search: every filter must match and the price must be inside the budget. */
+    
     private static final String EXACT_SEARCH = """
             SELECT activityID FROM activity_with_type
             WHERE activityType = ? AND area = ? AND atmosphere = ?
@@ -26,11 +26,7 @@ public final class EventDao {
             ORDER BY averagePrice ASC, name
             LIMIT 10""";
 
-    /**
-     * Fallback search (used only when the exact search finds nothing).
-     * Keeps the activity type, then prefers the same area, then the same atmosphere,
-     * then places inside the budget, then the price closest to the MINIMUM budget.
-     */
+    
     private static final String FALLBACK_SEARCH = """
             SELECT activityID FROM activity_with_type
             WHERE activityType = ?
@@ -78,11 +74,7 @@ public final class EventDao {
                 rs.getBoolean("isFallback"));
     }
 
-    /**
-     * Creates a SAHRA: saves the event with its filters, searches for matching activities
-     * (falling back if nothing matches) and saves them as the event's results.
-     * Everything happens in one transaction. Returns the new event id.
-     */
+    
     public static int create(int groupId, int userId, String title, LocalDate date, String type,
                              String area, String atmosphere, double minBudget, double maxBudget) throws SQLException {
         try (Connection c = Database.connect()) {
@@ -109,7 +101,7 @@ public final class EventDao {
                     }
                 }
 
-                // 1) exact search
+                
                 List<Integer> ids = new ArrayList<>();
                 try (PreparedStatement ps = c.prepareStatement(EXACT_SEARCH)) {
                     ps.setString(1, type);
@@ -122,7 +114,7 @@ public final class EventDao {
                     }
                 }
 
-                // 2) nothing found -> fallback search based on the minimum budget
+                
                 String matchType = "EXACT";
                 if (ids.isEmpty()) {
                     matchType = "FALLBACK";
@@ -142,7 +134,7 @@ public final class EventDao {
                     }
                 }
 
-                // 3) save the results in the order they will be shown
+                
                 try (PreparedStatement ps = c.prepareStatement(
                         "INSERT INTO event_result (eventID, activityID, matchType, displayRank) VALUES (?, ?, ?, ?)")) {
                     int rank = 1;
@@ -164,7 +156,7 @@ public final class EventDao {
         }
     }
 
-    /** The proposed activities of an event with their vote counts. */
+    
     public static List<ResultRow> results(int eventId) throws SQLException {
         String sql = """
                 SELECT er.activityID, a.name, a.area, a.atmosphere, a.averagePrice,
@@ -188,7 +180,7 @@ public final class EventDao {
         return list;
     }
 
-    /** Which activity this user voted for in this event, or null. */
+    
     public static Integer myVote(int eventId, int userId) throws SQLException {
         try (Connection c = Database.connect();
              PreparedStatement ps = c.prepareStatement("SELECT activityID FROM vote WHERE eventID = ? AND userID = ?")) {
@@ -200,7 +192,7 @@ public final class EventDao {
         }
     }
 
-    /** Everyone in the group and what they voted for (choice is null if they have not voted). */
+   
     public static List<Voter> voters(int eventId) throws SQLException {
         String sql = """
                 SELECT u.fullName, a.name
@@ -221,7 +213,7 @@ public final class EventDao {
         return list;
     }
 
-    /** Casts or changes this user's vote (delete old vote + insert new one, in one transaction). */
+    
     public static void vote(int eventId, int activityId, int userId) throws SQLException {
         try (Connection c = Database.connect()) {
             c.setAutoCommit(false);
@@ -255,10 +247,7 @@ public final class EventDao {
         }
     }
 
-    /**
-     * Closes voting: the activity with the most votes wins (a tie goes to the cheaper one).
-     * Returns the winner's name. Throws if nobody has voted yet.
-     */
+    
     public static String close(int eventId) throws SQLException {
         String winnerSql = """
                 SELECT er.activityID, a.name, COUNT(v.userID) AS votes
@@ -299,7 +288,7 @@ public final class EventDao {
         }
     }
 
-    /** Deletes an event; its results and votes go with it (ON DELETE CASCADE). */
+    
     public static void delete(int eventId) throws SQLException {
         try (Connection c = Database.connect();
              PreparedStatement ps = c.prepareStatement("DELETE FROM event WHERE eventID = ?")) {

@@ -23,7 +23,7 @@ import sahra.db.Models.Event;
 import sahra.db.Models.ResultRow;
 import sahra.db.Models.Voter;
 
-/** One SAHRA: banner with the filters, the matching places as vote cards, and who voted. */
+
 class EventDialog extends JDialog {
 
     private final MainFrame frame;
@@ -39,7 +39,7 @@ class EventDialog extends JDialog {
         reload();
     }
 
-    /** Rebuilds the whole window from the database (after every vote). */
+    
     private void reload() {
         try {
             Event ev = EventDao.get(eventId);
@@ -62,7 +62,7 @@ class EventDialog extends JDialog {
         }
     }
 
-    // ---------------- banner ----------------
+   
     private JComponent banner(Event ev) {
         JPanel wrap = new JPanel(new BorderLayout());
         wrap.setBackground(Theme.BG);
@@ -98,7 +98,7 @@ class EventDialog extends JDialog {
         return wrap;
     }
 
-    // ---------------- body ----------------
+   
     private JComponent body(Event ev, List<ResultRow> rows, List<Voter> voters, Integer mine) {
         boolean voting = "VOTING".equals(ev.status());
         int members = Math.max(1, voters.size());
@@ -108,7 +108,7 @@ class EventDialog extends JDialog {
         body.setBackground(Theme.BG);
         body.setBorder(BorderFactory.createEmptyBorder(18, 18, 0, 18));
 
-        // left column: notice + result cards
+        
         JPanel list = Theme.transparent(null);
         list.setLayout(new BoxLayout(list, BoxLayout.Y_AXIS));
 
@@ -125,7 +125,7 @@ class EventDialog extends JDialog {
         holder.add(list, BorderLayout.NORTH);
         body.add(Theme.scroll(holder), BorderLayout.CENTER);
 
-        // right column: who voted
+        
         body.add(votersCard(voters), BorderLayout.EAST);
         return body;
     }
@@ -182,7 +182,7 @@ class EventDialog extends JDialog {
         rankWrap.add(rank);
         card.add(rankWrap, BorderLayout.WEST);
 
-        // name, details, vote bar
+        
         JPanel mid = Theme.transparent(null);
         mid.setLayout(new BoxLayout(mid, BoxLayout.Y_AXIS));
         JLabel name = Theme.h3(r.name());
@@ -201,7 +201,7 @@ class EventDialog extends JDialog {
         mid.add(barRow);
         card.add(mid, BorderLayout.CENTER);
 
-        // chips + buttons
+        
         JPanel right = Theme.transparent(new FlowLayout(FlowLayout.RIGHT, 8, 8));
         if (winner) right.add(new Theme.Chip("Winner", Theme.GOLD));
         else if (leading) right.add(new Theme.Chip("Leading", Theme.ACCENT_2));
@@ -263,7 +263,7 @@ class EventDialog extends JDialog {
         return card;
     }
 
-    // ---------------- footer ----------------
+    
     private JComponent footer(Event ev) {
         JPanel footer = new JPanel(new BorderLayout());
         footer.setBackground(Theme.BG);
@@ -290,7 +290,7 @@ class EventDialog extends JDialog {
         return footer;
     }
 
-    // ---------------- actions ----------------
+    
     private void vote(int activityId) {
         try {
             EventDao.vote(eventId, activityId, frame.currentUser().id());

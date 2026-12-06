@@ -11,12 +11,12 @@ import java.sql.Statement;
 
 import sahra.db.Models.User;
 
-/** Everything the app does with the user table. */
+
 public final class UserDao {
 
     private UserDao() { }
 
-    /** Returns the user if email + password are correct, otherwise null. */
+    
     public static User login(String email, String password) throws SQLException {
         String sql = "SELECT userID, fullName, email FROM user WHERE email = ? AND password = ?";
         try (Connection c = Database.connect(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -28,7 +28,7 @@ public final class UserDao {
         }
     }
 
-    /** Creates a new account. Fails with a duplicate-key error if the email is taken. */
+    
     public static User register(String fullName, String email, String password) throws SQLException {
         String sql = "INSERT INTO user (fullName, email, password) VALUES (?, ?, ?)";
         try (Connection c = Database.connect();
@@ -44,7 +44,7 @@ public final class UserDao {
         }
     }
 
-    /** SHA-256 hash as 64 hex characters, so plain passwords are never stored. */
+    
     static String hash(String password) {
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256")

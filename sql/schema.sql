@@ -1,35 +1,20 @@
--- =====================================================================
---  SAHRA - Group Night-Out Decision System
---  COE 418 Database Systems - Fall 2026
---  File 1 of 3: SCHEMA (run this first)
---
---  Builds every table from the logical data model (LDM):
---    user, friend_group, group_member, event, activity,
---    8 activity sub-types, event_result, vote
---  plus one helper view (activity_with_type).
---
---  Running this file again DELETES the database and starts over.
--- =====================================================================
+
 
 DROP DATABASE IF EXISTS sahra;
 CREATE DATABASE sahra CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE sahra;
 
--- ---------------------------------------------------------------------
--- USER: registered people
--- ---------------------------------------------------------------------
+
 CREATE TABLE user (
     userID      INT AUTO_INCREMENT PRIMARY KEY,
     fullName    VARCHAR(100) NOT NULL,
     email       VARCHAR(150) NOT NULL UNIQUE,
-    password    CHAR(64)     NOT NULL,          -- SHA-256 hash, never plain text
+    password    CHAR(64)     NOT NULL,          
     createdAt   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_user_email CHECK (email LIKE '%_@_%._%')
 );
 
--- ---------------------------------------------------------------------
--- FRIENDGROUP: a group of friends who plan outings together
--- ---------------------------------------------------------------------
+
 CREATE TABLE friend_group (
     groupID     INT AUTO_INCREMENT PRIMARY KEY,
     groupName   VARCHAR(100) NOT NULL,
@@ -38,9 +23,7 @@ CREATE TABLE friend_group (
     CONSTRAINT fk_group_creator FOREIGN KEY (createdBy) REFERENCES user(userID)
 );
 
--- ---------------------------------------------------------------------
--- GROUP_MEMBER: which users belong to which groups (M:N)
--- ---------------------------------------------------------------------
+
 CREATE TABLE group_member (
     groupID     INT       NOT NULL,
     userID      INT       NOT NULL,
@@ -50,25 +33,21 @@ CREATE TABLE group_member (
     CONSTRAINT fk_member_user  FOREIGN KEY (userID)  REFERENCES user(userID)          ON DELETE CASCADE
 );
 
--- ---------------------------------------------------------------------
--- ACTIVITY: super-type for every place/thing the group can do
--- ---------------------------------------------------------------------
+
 CREATE TABLE activity (
     activityID   INT AUTO_INCREMENT PRIMARY KEY,
     name         VARCHAR(100)  NOT NULL,
     area         VARCHAR(30)   NOT NULL,
     address      VARCHAR(200)  NOT NULL,
     atmosphere   VARCHAR(20)   NOT NULL,
-    averagePrice DECIMAL(7,2)  NOT NULL,        -- USD per person
+    averagePrice DECIMAL(7,2)  NOT NULL,        
     phoneNb      VARCHAR(20),
     CONSTRAINT chk_activity_area       CHECK (area IN ('Beirut','Jounieh','Byblos','Batroun')),
     CONSTRAINT chk_activity_atmosphere CHECK (atmosphere IN ('Chill','Lively','Fancy')),
     CONSTRAINT chk_activity_price      CHECK (averagePrice >= 0)
 );
 
--- ---------------------------------------------------------------------
--- ACTIVITY SUB-TYPES (each row extends exactly one activity, 1:1)
--- ---------------------------------------------------------------------
+
 CREATE TABLE restaurant (
     restaurantID        INT AUTO_INCREMENT PRIMARY KEY,
     activityID          INT NOT NULL UNIQUE,
@@ -81,7 +60,7 @@ CREATE TABLE restaurant (
 CREATE TABLE cinema (
     cinemaID          INT AUTO_INCREMENT PRIMARY KEY,
     activityID        INT NOT NULL UNIQUE,
-    timeAvailability  VARCHAR(50)  NOT NULL,     -- e.g. '14:00 - 00:30'
+    timeAvailability  VARCHAR(50)  NOT NULL,     
     filmsShowing      VARCHAR(255) NOT NULL,
     roomType          VARCHAR(20)  NOT NULL,
     seatsAvailability INT NOT NULL,
@@ -154,13 +133,11 @@ CREATE TABLE escape_room (
     CONSTRAINT chk_escape_difficulty CHECK (difficultyLevel IN ('Easy','Medium','Hard','Expert'))
 );
 
--- ---------------------------------------------------------------------
--- EVENT: one night-out planning session (a "SAHRA") with its filters
--- ---------------------------------------------------------------------
+
 CREATE TABLE event (
     eventID         INT AUTO_INCREMENT PRIMARY KEY,
     groupID         INT NOT NULL,
-    finalActivityID INT NULL,                    -- filled when voting closes
+    finalActivityID INT NULL,                    
     createdBy       INT NOT NULL,
     title           VARCHAR(100) NOT NULL,
     plannedDate     DATE NOT NULL,
@@ -170,7 +147,7 @@ CREATE TABLE event (
     atmosphere      VARCHAR(20)  NOT NULL,
     minBudget       DECIMAL(7,2) NOT NULL,
     maxBudget       DECIMAL(7,2) NOT NULL,
-    isFallback      BOOLEAN NOT NULL DEFAULT FALSE,  -- TRUE if no exact match was found
+    isFallback      BOOLEAN NOT NULL DEFAULT FALSE,  
     createdAt       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_event_group   FOREIGN KEY (groupID)         REFERENCES friend_group(groupID) ON DELETE CASCADE,
     CONSTRAINT fk_event_final   FOREIGN KEY (finalActivityID) REFERENCES activity(activityID),
@@ -183,13 +160,11 @@ CREATE TABLE event (
     CONSTRAINT chk_event_budget CHECK (minBudget >= 0 AND minBudget <= maxBudget)
 );
 
--- ---------------------------------------------------------------------
--- EVENT_RESULT: the activities SAHRA proposed for an event
--- ---------------------------------------------------------------------
+
 CREATE TABLE event_result (
     eventID     INT NOT NULL,
     activityID  INT NOT NULL,
-    matchType   VARCHAR(10) NOT NULL,            -- EXACT or FALLBACK
+    matchType   VARCHAR(10) NOT NULL,           
     displayRank INT NOT NULL,
     PRIMARY KEY (eventID, activityID),
     CONSTRAINT fk_result_event    FOREIGN KEY (eventID)    REFERENCES event(eventID) ON DELETE CASCADE,
@@ -198,9 +173,7 @@ CREATE TABLE event_result (
     CONSTRAINT chk_result_rank    CHECK (displayRank > 0)
 );
 
--- ---------------------------------------------------------------------
--- VOTE: one vote per user per event, only for a proposed result
--- ---------------------------------------------------------------------
+
 CREATE TABLE vote (
     eventID     INT NOT NULL,
     activityID  INT NOT NULL,
@@ -208,15 +181,13 @@ CREATE TABLE vote (
     votedAt     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (eventID, activityID, userID),
     CONSTRAINT uq_one_vote_per_user UNIQUE (eventID, userID),
-    -- you can only vote for an activity that SAHRA proposed for this event
+   
     CONSTRAINT fk_vote_result FOREIGN KEY (eventID, activityID)
         REFERENCES event_result(eventID, activityID) ON DELETE CASCADE,
     CONSTRAINT fk_vote_user   FOREIGN KEY (userID) REFERENCES user(userID) ON DELETE CASCADE
 );
 
--- ---------------------------------------------------------------------
--- VIEW: every activity with its sub-type name, used by the app's search
--- ---------------------------------------------------------------------
+
 CREATE VIEW activity_with_type AS
 SELECT a.*,
        CASE

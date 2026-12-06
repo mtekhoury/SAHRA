@@ -33,24 +33,20 @@ import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.table.DefaultTableCellRenderer;
 
-/**
- * The look of SAHRA: a dark "night out" palette with a coral/purple glow,
- * plus small reusable pieces (buttons, chips, cards, avatars, vote bars, logo).
- * Uses FlatLaf automatically if its .jar is in the lib folder.
- */
+
 final class Theme {
 
     private Theme() { }
 
-    // ---------------- colors ----------------
+    
     static final Color BG        = new Color(0x0E0F1A);
     static final Color SURFACE   = new Color(0x171827);
     static final Color SURFACE_2 = new Color(0x20223A);
     static final Color BORDER    = new Color(0x2C2F4A);
     static final Color TEXT      = new Color(0xEEEDF7);
     static final Color MUTED     = new Color(0x9B99B8);
-    static final Color ACCENT    = new Color(0xFF7A59);   // coral
-    static final Color ACCENT_2  = new Color(0x8B5CF6);   // purple
+    static final Color ACCENT    = new Color(0xFF7A59);   
+    static final Color ACCENT_2  = new Color(0x8B5CF6);   
     static final Color SUCCESS   = new Color(0x34D399);
     static final Color WARNING   = new Color(0xFBBF24);
     static final Color DANGER    = new Color(0xF87171);
@@ -60,7 +56,7 @@ final class Theme {
     static boolean flatLaf;
     private static String family = Font.SANS_SERIF;
 
-    /** Call once at startup, before any window is created. */
+    
     static void install() {
         String[] installed = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
         for (String f : new String[]{"Segoe UI Variable Text", "Segoe UI", "Inter", "Helvetica Neue", "Arial"}) {
@@ -76,14 +72,13 @@ final class Theme {
                 vars.put("@accentColor", "#FF7A59");
                 base.getMethod("setGlobalExtraDefaults", Map.class).invoke(null, vars);
             } catch (ReflectiveOperationException older) {
-                // older FlatLaf: fine, the colors below still apply
+                
             }
             Class<?> dark = Class.forName("com.formdev.flatlaf.FlatDarkLaf");
             UIManager.setLookAndFeel((LookAndFeel) dark.getDeclaredConstructor().newInstance());
             flatLaf = true;
         } catch (Exception noFlatLaf) {
-            // No FlatLaf in lib: use Java's Metal look with a fully dark SAHRA palette,
-            // because the Windows look ignores custom colors (white-on-white text).
+           
             try {
                 javax.swing.plaf.metal.MetalLookAndFeel.setCurrentTheme(new DarkMetal());
                 UIManager.setLookAndFeel(new javax.swing.plaf.metal.MetalLookAndFeel());
@@ -173,7 +168,6 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         UIManager.put("Popup.dropShadowPainted", true);
     }
 
-    /** Dark colors for Java's built-in Metal look (used only when FlatLaf is missing). */
     private static class DarkMetal extends javax.swing.plaf.metal.DefaultMetalTheme {
         private static javax.swing.plaf.ColorUIResource c(Color x) { return new javax.swing.plaf.ColorUIResource(x); }
         private static javax.swing.plaf.FontUIResource f(int style, int size) {
@@ -207,7 +201,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         @Override public javax.swing.plaf.FontUIResource getSubTextFont()     { return f(Font.PLAIN, 12); }
     }
 
-    // ---------------- fonts & labels ----------------
+    
     static Font font(int style, float size) {
         return new Font(family, style, Math.round(size));
     }
@@ -226,12 +220,12 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
     static JLabel muted(String s) { return text(s, Font.PLAIN, 13, MUTED); }
     static JLabel caps(String s)  { return text(s.toUpperCase(), Font.BOLD, 11, MUTED); }
 
-    // ---------------- buttons ----------------
+    
     private static JButton base(String s, Color bg, Color fg) {
         return new Pill(s, bg, fg);
     }
 
-    /** Rounded button that paints itself, so it looks the same with any look-and-feel. */
+   
     static class Pill extends JButton {
         private final Color fill;
         private boolean hover;
@@ -266,7 +260,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         }
     }
 
-    /** Rounded toggle (used for the type / area / vibe choices). */
+    
     static class PillToggle extends javax.swing.JToggleButton {
         private final Color tint;
 
@@ -323,7 +317,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         return b;
     }
 
-    // ---------------- inputs ----------------
+    
     static <T extends JComponent> T placeholder(T field, String hint) {
         field.putClientProperty("JTextField.placeholderText", hint);
         return field;
@@ -355,7 +349,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         return tall(placeholder(f, hint));
     }
 
-    /** Grey hint text inside an empty box (FlatLaf draws its own, so only needed without it). */
+   
     private static void paintHint(javax.swing.text.JTextComponent f, Graphics g, String hint) {
         if (flatLaf || hint == null || !f.getText().isEmpty()) return;
         Graphics2D g2 = smooth(g);
@@ -368,7 +362,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         g2.dispose();
     }
 
-    // ---------------- containers ----------------
+    
     static JPanel transparent(LayoutManager layout) {
         JPanel p = new JPanel(layout);
         p.setOpaque(false);
@@ -406,7 +400,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         t.setDefaultRenderer(Object.class, padded);
     }
 
-    /** Distinct color per activity type, used for chips. */
+   
     static Color typeColor(String type) {
         if (type == null) return MUTED;
         return switch (type) {
@@ -422,7 +416,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         };
     }
 
-    /** Pleasant color picked from a name, for avatars. */
+    
     static Color nameColor(String name) {
         Color[] palette = {new Color(0xFF7A59), new Color(0x8B5CF6), new Color(0x22D3EE), new Color(0xF472B6),
                 new Color(0x34D399), new Color(0xFBBF24), new Color(0x60A5FA), new Color(0xFB923C)};
@@ -452,11 +446,9 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         return new Color(c.getRed(), c.getGreen(), c.getBlue(), a);
     }
 
-    // =================================================================
-    //  Reusable painted components
-    // =================================================================
+    
 
-    /** A rounded card with an optional colored border. */
+    
     static class Card extends JPanel {
         Color fill = SURFACE;
         Color stroke = BORDER;
@@ -488,7 +480,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         }
     }
 
-    /** Panel painted with a diagonal purple-to-coral gradient (the SAHRA "night glow"). */
+    
     static class Glow extends JPanel {
         int arc;
 
@@ -515,7 +507,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         }
     }
 
-    /** Small rounded label with a tinted background, e.g. "Restaurant" or "Voting open". */
+    
     static class Chip extends JLabel {
         private final Color color;
 
@@ -537,7 +529,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         }
     }
 
-    /** Circle with initials. */
+   
     static class Avatar extends JComponent {
         private final String initials;
         private final Color color;
@@ -567,7 +559,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         }
     }
 
-    /** Horizontal rounded progress bar used to show the share of votes. */
+    
     static class Bar extends JComponent {
         private double fraction;
         private final Color color;
@@ -592,7 +584,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         }
     }
 
-    /** The SAHRA logo: a crescent moon. */
+   
     static class Moon implements Icon {
         private final int size;
         private final Color color;
@@ -615,7 +607,7 @@ if (!flatLaf) {   // borders and scrollbar colors for the fallback look only
         @Override public int getIconHeight() { return size; }
     }
 
-    /** Wordmark: moon + "SAHRA". */
+    
     static JLabel logo(float size) {
         JLabel l = text("SAHRA", Font.BOLD, size, TEXT);
         l.setIcon(new Moon(Math.round(size * 0.95f), GOLD));

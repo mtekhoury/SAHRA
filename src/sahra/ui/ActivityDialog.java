@@ -31,10 +31,10 @@ import sahra.db.ActivityDao.Kind;
 import sahra.db.ActivityDao.SubType;
 import sahra.db.Models.Activity;
 
-/** Add / edit form for a place, plus a "details" card. */
+
 class ActivityDialog extends JDialog {
 
-    private final Integer activityId;   // null = adding a new one
+    private final Integer activityId;   
     private boolean saved;
 
     private final JTextField name = Theme.field(22, "Name of the place");
@@ -48,14 +48,14 @@ class ActivityDialog extends JDialog {
     private final JLabel subTitle = Theme.caps("");
     private final Map<String, JComponent> subInputs = new LinkedHashMap<>();
 
-    /** Opens the form. Returns true if something was saved. */
+    
     static boolean edit(Component parent, Integer activityId) {
         ActivityDialog d = new ActivityDialog(SwingUtilities.getWindowAncestor(parent), activityId);
         d.setVisible(true);
         return d.saved;
     }
 
-    /** Shows every column of the place and of its sub-type table, as a card. */
+    
     static void showDetails(Component parent, int activityId) {
         try {
             Activity a = ActivityDao.get(activityId);
@@ -184,7 +184,7 @@ class ActivityDialog extends JDialog {
 
         if (activityId != null) {
             loadExisting();
-            type.setEnabled(false);   // the type decides the sub-type table, so it cannot change
+            type.setEnabled(false);   
         } else {
             buildSubFields(null);
         }
@@ -208,7 +208,7 @@ class ActivityDialog extends JDialog {
         return row + 1;
     }
 
-    /** Rebuilds the type-specific inputs. values = existing data when editing, null when adding. */
+    
     private void buildSubFields(Map<String, Object> values) {
         subPanel.removeAll();
         subInputs.clear();

@@ -21,7 +21,7 @@ import javax.swing.JTextField;
 import sahra.db.Models.User;
 import sahra.db.UserDao;
 
-/** Split screen: a glowing brand panel on the left, the log-in / sign-up card on the right. */
+
 class LoginPanel extends JPanel {
 
     private final MainFrame frame;
@@ -52,7 +52,7 @@ class LoginPanel extends JPanel {
         applyMode();
     }
 
-    // ---------------- left: brand ----------------
+    
     private JComponent brandPanel() {
         JPanel outer = new JPanel(new BorderLayout());
         outer.setBackground(Theme.BG);
@@ -111,7 +111,7 @@ class LoginPanel extends JPanel {
         return c;
     }
 
-    // ---------------- right: form card ----------------
+    
     private JComponent formPanel() {
         JPanel center = new JPanel(new GridBagLayout());
         center.setBackground(Theme.BG);

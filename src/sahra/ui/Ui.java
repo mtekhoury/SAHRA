@@ -29,12 +29,12 @@ import javax.swing.SwingUtilities;
 import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.table.DefaultTableModel;
 
-/** Small helpers shared by all screens, including SAHRA's own dark pop-up dialogs. */
+
 final class Ui {
 
     private Ui() { }
 
-    /** A table model the user cannot type into. */
+    
     static DefaultTableModel readOnlyModel(String... columns) {
         return new DefaultTableModel(columns, 0) {
             @Override public boolean isCellEditable(int row, int col) { return false; }
@@ -63,9 +63,7 @@ final class Ui {
         return v == Math.rint(v) ? "$" + (long) v : String.format("$%.2f", v);
     }
 
-    // =================================================================
-    //  Dark dropdowns (readable with or without FlatLaf)
-    // =================================================================
+   
     static <T> JComboBox<T> combo(JComboBox<T> c) {
         if (!Theme.flatLaf) c.setUI(new BasicComboBoxUI() {
             @Override protected JButton createArrowButton() {
@@ -104,9 +102,7 @@ final class Ui {
         return Theme.tall(c);
     }
 
-    // =================================================================
-    //  Pop-up dialogs
-    // =================================================================
+    
     static void info(Component parent, String msg) {
         show(parent, "Heads up", msg, Theme.ACCENT_2, null, "OK", null);
     }
@@ -115,14 +111,14 @@ final class Ui {
         return show(parent, "Are you sure?", msg, Theme.WARNING, null, "Yes", "Cancel") != null;
     }
 
-    /** Asks for one line of text. Returns null if cancelled. */
+   
     static String input(Component parent, String title, String prompt, String placeholder) {
         JTextField field = Theme.field(24, placeholder);
         String r = show(parent, title, prompt, Theme.ACCENT, field, "OK", "Cancel");
         return r == null ? null : field.getText();
     }
 
-    /** Shows a readable message for database errors (and the raw message underneath). */
+    
     static void error(Component parent, Exception e) {
         String msg = e.getMessage();
         if (e instanceof SQLException sql) {
@@ -152,10 +148,7 @@ final class Ui {
         show(parent, "Something went wrong", msg, Theme.DANGER, null, "OK", null);
     }
 
-    /**
-     * Builds and shows a dark SAHRA dialog. Returns "ok" when the main button is pressed,
-     * null when cancelled or closed.
-     */
+    
     private static String show(Component parent, String title, String message, Color tone,
                                JComponent extra, String okText, String cancelText) {
         Window owner = parent instanceof Window w ? w : SwingUtilities.getWindowAncestor(parent);
@@ -168,7 +161,7 @@ final class Ui {
                 BorderFactory.createMatteBorder(3, 0, 0, 0, tone),
                 BorderFactory.createEmptyBorder(24, 26, 10, 28)));
 
-        // colored round badge on the left
+        
         JComponent badge = new JComponent() {
             @Override protected void paintComponent(Graphics g) {
                 Graphics2D g2 = Theme.smooth(g);

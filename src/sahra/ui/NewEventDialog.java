@@ -28,7 +28,7 @@ import sahra.db.ActivityDao;
 import sahra.db.EventDao;
 import sahra.db.Models.Group;
 
-/** "Plan a SAHRA": the group taps its choices (type, area, vibe) and sets the budget. */
+
 class NewEventDialog extends JDialog {
 
     private final MainFrame frame;
@@ -111,7 +111,7 @@ class NewEventDialog extends JDialog {
         return p;
     }
 
-    /** A grid of pill-shaped toggle buttons; exactly one can be selected. */
+    
     private static JComponent choices(String[] options, ButtonGroup group, int perRow, boolean colored) {
         int rows = (options.length + perRow - 1) / perRow;
         JPanel grid = Theme.transparent(new GridLayout(rows, perRow, 8, 8));
